@@ -28,7 +28,12 @@
                     <select name="pic_user_id" class="form-select form-select-sm">
                         <option value="">Semua</option>
                         @foreach ($pics as $p)
-                            <option value="{{ $p->id }}" {{ request('pic_user_id') == $p->id ? 'selected' : '' }}>{{ $p->name }}</option>
+                            @php
+                                // Aman untuk object maupun array
+                                $picId = is_object($p) ? $p->id : ($p['id'] ?? '');
+                                $picName = is_object($p) ? $p->name : ($p['name'] ?? '');
+                            @endphp
+                            <option value="{{ $picId }}" {{ request('pic_user_id') == $picId ? 'selected' : '' }}>{{ $picName }}</option>
                         @endforeach
                     </select>
                 </div>

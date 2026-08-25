@@ -1,23 +1,29 @@
+@php
+    use App\Support\SiteConfig;
+
+    $user = auth()->user();
+    $isAdmin = $user && $user->isAdminLevel();
+    $isSuperAdmin = $user && $user->hasRole('super_admin');
+    $isViewer = $user && $user->hasRole('viewer');
+    $siteName = SiteConfig::appName();
+    $siteLogo = SiteConfig::logoUrl();
+@endphp
 <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', 'Dashboard') — {{ config('app.name') }}</title>
+    <link rel="icon" type="image/png" href="{{ SiteConfig::faviconUrl() }}">
+    <title>@yield('title', 'Dashboard') — {{ $siteName }}</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-    <link href="{{ asset('css/app.css') }}" rel="stylesheet">
+    <link href="{{ asset('css/app.css') }}?v={{ filemtime(public_path('css/app.css')) }}" rel="stylesheet">
     @stack('styles')
 </head>
 <body>
 @php
-    $user = auth()->user();
-    $isAdmin = $user && $user->isAdminLevel();
-    $isSuperAdmin = $user && $user->hasRole('super_admin');
-    $isViewer = $user && $user->hasRole('viewer');
-
     // Cek apakah tabel works ada
     $hasWorksTable = \Illuminate\Support\Facades\Schema::hasTable('works');
     $waitingCount = 0;
@@ -43,90 +49,100 @@
     <!-- Sidebar -->
     <aside class="app-sidebar" id="appSidebar">
         <div class="sidebar-brand">
-            <div class="brand-icon"><i class="bi bi-clipboard-data-check"></i></div>
-            <div>
-                <div class="brand-title">SIMPROKER</div>
-                <div class="brand-sub">MONITORING PROGRES KERJA</div>
+            <img src="{{ $siteLogo }}" alt="Logo" style="width:32px;height:32px;object-fit:contain;border-radius:8px;flex-shrink:0">
+            <div class="brand-text">
+                <div class="brand-title">{{ $siteName }}</div>
+                <div class="brand-sub">{{ SiteConfig::appTagline() }}</div>
             </div>
+            <button class="sidebar-collapse-btn d-none d-lg-flex" id="sidebarCollapseBtn" type="button" title="Perkecil sidebar" aria-expanded="false" aria-label="Perkecil sidebar">
+                <i class="bi bi-chevron-double-left"></i>
+            </button>
         </div>
 
         <nav class="sidebar-nav">
-            <div class="nav-section">Menu Utama</div>
-            <a href="{{ route('dashboard') }}" class="nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}">
-                <i class="bi bi-speedometer2"></i> Dashboard
+            <div class="nav-section"><span class="nav-text">Menu Utama</span></div>
+            <a href="{{ route('dashboard') }}" data-tooltip="Dashboard" class="nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}">
+                <i class="bi bi-speedometer2"></i> <span class="nav-text">Dashboard</span>
             </a>
 
             @if ($isAdmin || $isViewer)
-                <a href="{{ route('works.index') }}" class="nav-link {{ request()->routeIs('works.index', 'works.show', 'works.edit') ? 'active' : '' }}">
-                    <i class="bi bi-briefcase"></i> Semua Pekerjaan
+                <a href="{{ route('works.index') }}" data-tooltip="Semua Pekerjaan" class="nav-link {{ request()->routeIs('works.index', 'works.show', 'works.edit') ? 'active' : '' }}">
+                    <i class="bi bi-briefcase"></i> <span class="nav-text">Semua Pekerjaan</span>
                 </a>
             @endif
 
             @if ($user && ($user->isPic() || $isAdmin))
-                <a href="{{ route('works.my') }}" class="nav-link {{ request()->routeIs('works.my') ? 'active' : '' }}">
-                    <i class="bi bi-person-check"></i> Pekerjaan Saya
+                <a href="{{ route('works.my') }}" data-tooltip="Pekerjaan Saya" class="nav-link {{ request()->routeIs('works.my') ? 'active' : '' }}">
+                    <i class="bi bi-person-check"></i> <span class="nav-text">Pekerjaan Saya</span>
                 </a>
             @endif
 
             @if ($isAdmin)
-                <div class="nav-section">Operasional</div>
-                <a href="{{ route('works.create') }}" class="nav-link {{ request()->routeIs('works.create') ? 'active' : '' }}">
-                    <i class="bi bi-plus-circle"></i> Buat Pekerjaan
+                <div class="nav-section"><span class="nav-text">Operasional</span></div>
+                <a href="{{ route('works.create') }}" data-tooltip="Buat Pekerjaan" class="nav-link {{ request()->routeIs('works.create') ? 'active' : '' }}">
+                    <i class="bi bi-plus-circle"></i> <span class="nav-text">Buat Pekerjaan</span>
                 </a>
-                <a href="{{ route('works.verification-queue') }}" class="nav-link {{ request()->routeIs('works.verification-queue') ? 'active' : '' }}">
-                    <i class="bi bi-check2-square"></i> Menunggu Verifikasi
+                <a href="{{ route('works.verification-queue') }}" data-tooltip="Menunggu Verifikasi" class="nav-link {{ request()->routeIs('works.verification-queue') ? 'active' : '' }}">
+                    <i class="bi bi-check2-square"></i> <span class="nav-text">Menunggu Verifikasi</span>
                     @if ($waitingCount > 0)
-                        <span class="badge bg-danger nav-badge">{{ $waitingCount }}</span>
+                        <span class="badge bg-danger nav-badge nav-text">{{ $waitingCount }}</span>
                     @endif
                 </a>
             @endif
 
-            <div class="nav-section">Monitoring</div>
-            <a href="{{ route('monitoring.map') }}" class="nav-link {{ request()->routeIs('monitoring.map') ? 'active' : '' }}">
-                <i class="bi bi-map"></i> Peta Monitoring
+            <div class="nav-section"><span class="nav-text">Monitoring</span></div>
+            <a href="{{ route('monitoring.map') }}" data-tooltip="Peta Monitoring" class="nav-link {{ request()->routeIs('monitoring.map') ? 'active' : '' }}">
+                <i class="bi bi-map"></i> <span class="nav-text">Peta Monitoring</span>
             </a>
-            <a href="{{ route('monitoring.overdue') }}" class="nav-link {{ request()->routeIs('monitoring.overdue') ? 'active' : '' }}">
-                <i class="bi bi-alarm"></i> Overdue
+            <a href="{{ route('monitoring.overdue') }}" data-tooltip="Overdue" class="nav-link {{ request()->routeIs('monitoring.overdue') ? 'active' : '' }}">
+                <i class="bi bi-alarm"></i> <span class="nav-text">Overdue</span>
                 @if ($overdueCount > 0)
-                    <span class="badge bg-danger nav-badge">{{ $overdueCount }}</span>
+                    <span class="badge bg-danger nav-badge nav-text">{{ $overdueCount }}</span>
                 @endif
             </a>
             @if ($isAdmin || $isViewer)
-                <a href="{{ route('monitoring.performance') }}" class="nav-link {{ request()->routeIs('monitoring.performance') ? 'active' : '' }}">
-                    <i class="bi bi-graph-up-arrow"></i> Performa PIC
+                <a href="{{ route('monitoring.performance') }}" data-tooltip="Performa PIC" class="nav-link {{ request()->routeIs('monitoring.performance') ? 'active' : '' }}">
+                    <i class="bi bi-graph-up-arrow"></i> <span class="nav-text">Performa PIC</span>
                 </a>
             @endif
 
             @if ($isAdmin || $isViewer)
-                <div class="nav-section">Laporan</div>
-                <a href="{{ route('reports.index') }}" class="nav-link {{ request()->routeIs('reports.*') ? 'active' : '' }}">
-                    <i class="bi bi-file-earmark-bar-graph"></i> Laporan & Export
+                <div class="nav-section"><span class="nav-text">Laporan</span></div>
+                <a href="{{ route('reports.index') }}" data-tooltip="Laporan & Export" class="nav-link {{ request()->routeIs('reports.*') ? 'active' : '' }}">
+                    <i class="bi bi-file-earmark-bar-graph"></i> <span class="nav-text">Laporan & Export</span>
                 </a>
             @endif
 
             @if ($isAdmin)
-                <div class="nav-section">Master Data</div>
+                <div class="nav-section"><span class="nav-text">Master Data</span></div>
                 @if ($isSuperAdmin)
-                    <a href="{{ route('master.users.index') }}" class="nav-link {{ request()->routeIs('master.users.*') ? 'active' : '' }}">
-                        <i class="bi bi-people"></i> User & Role
+                    <a href="{{ route('master.users.index') }}" data-tooltip="User & Role" class="nav-link {{ request()->routeIs('master.users.*') ? 'active' : '' }}">
+                        <i class="bi bi-people"></i> <span class="nav-text">User & Role</span>
                     </a>
                 @endif
-                <a href="{{ route('master.departments.index') }}" class="nav-link {{ request()->routeIs('master.departments.*') ? 'active' : '' }}">
-                    <i class="bi bi-diagram-3"></i> Divisi
+                <a href="{{ route('master.departments.index') }}" data-tooltip="Divisi" class="nav-link {{ request()->routeIs('master.departments.*') ? 'active' : '' }}">
+                    <i class="bi bi-diagram-3"></i> <span class="nav-text">Divisi</span>
                 </a>
-                <a href="{{ route('master.regions.index') }}" class="nav-link {{ request()->routeIs('master.regions.*') ? 'active' : '' }}">
-                    <i class="bi bi-geo"></i> Wilayah
+                <a href="{{ route('master.regions.index') }}" data-tooltip="Wilayah" class="nav-link {{ request()->routeIs('master.regions.*') ? 'active' : '' }}">
+                    <i class="bi bi-geo"></i> <span class="nav-text">Wilayah</span>
                 </a>
-                <a href="{{ route('master.work-types.index') }}" class="nav-link {{ request()->routeIs('master.work-types.*') ? 'active' : '' }}">
-                    <i class="bi bi-tags"></i> Jenis Pekerjaan
+                <a href="{{ route('master.work-types.index') }}" data-tooltip="Jenis Pekerjaan" class="nav-link {{ request()->routeIs('master.work-types.*') ? 'active' : '' }}">
+                    <i class="bi bi-tags"></i> <span class="nav-text">Jenis Pekerjaan</span>
                 </a>
 
-                <div class="nav-section">Integrasi</div>
-                <a href="{{ route('google-form.index') }}" class="nav-link {{ request()->routeIs('google-form.*') ? 'active' : '' }}">
-                    <i class="bi bi-google"></i> Google Form
+                <div class="nav-section"><span class="nav-text">Integrasi</span></div>
+                <a href="{{ route('google-form.index') }}" data-tooltip="Google Form" class="nav-link {{ request()->routeIs('google-form.*') ? 'active' : '' }}">
+                    <i class="bi bi-google"></i> <span class="nav-text">Google Form</span>
                 </a>
-                <a href="{{ route('activity-logs.index') }}" class="nav-link {{ request()->routeIs('activity-logs.*') ? 'active' : '' }}">
-                    <i class="bi bi-clock-history"></i> Activity Log
+                <a href="{{ route('activity-logs.index') }}" data-tooltip="Activity Log" class="nav-link {{ request()->routeIs('activity-logs.*') ? 'active' : '' }}">
+                    <i class="bi bi-clock-history"></i> <span class="nav-text">Activity Log</span>
+                </a>
+            @endif
+
+            @if ($isSuperAdmin)
+                <div class="nav-section"><span class="nav-text">Pengaturan</span></div>
+                <a href="{{ route('settings.index') }}" data-tooltip="Pengaturan Aplikasi" class="nav-link {{ request()->routeIs('settings.*') ? 'active' : '' }}">
+                    <i class="bi bi-gear"></i> <span class="nav-text">Pengaturan Aplikasi</span>
                 </a>
             @endif
         </nav>
@@ -181,9 +197,13 @@
                 <!-- User -->
                 <div class="dropdown">
                     <button class="btn btn-light d-flex align-items-center gap-2" data-bs-toggle="dropdown" type="button">
-                        <span class="avatar bg-primary text-white rounded-circle d-flex align-items-center justify-content-center" style="width:30px;height:30px;font-size:.8rem;font-weight:700">
-                            {{ strtoupper(substr($user->name, 0, 1)) }}
-                        </span>
+                        @if ($user->avatar_url)
+                            <img src="{{ $user->avatar_url }}" alt="Avatar" class="rounded-circle" style="width:30px;height:30px;object-fit:cover">
+                        @else
+                            <span class="avatar bg-primary text-white rounded-circle d-flex align-items-center justify-content-center" style="width:30px;height:30px;font-size:.8rem;font-weight:700">
+                                {{ strtoupper(substr($user->name, 0, 1)) }}
+                            </span>
+                        @endif
                         <span class="d-none d-sm-block">
                             <span class="d-block fw-600" style="font-size:.82rem;line-height:1">{{ $user->name }}</span>
                             <span class="text-muted" style="font-size:.7rem">{{ $user->role_label ?? 'User' }}</span>
@@ -234,7 +254,7 @@
         </main>
 
         <footer class="text-center text-muted small py-3 border-top bg-white">
-            &copy; {{ date('Y') }} SIMPROKER &mdash; Sistem Monitoring Progres Kerja
+            &copy; {{ date('Y') }} {{ $siteName }} &mdash; {{ SiteConfig::appTagline() }} | Development by <a href="https://trijayasolution.com" target="_blank" rel="noopener noreferrer" class="text-decoration-none fw-600">Trijaya Solution</a>
         </footer>
     </div>
 </div>
@@ -242,7 +262,7 @@
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="{{ asset('js/app.js') }}"></script>
+<script src="{{ asset('js/app.js') }}?v={{ filemtime(public_path('js/app.js')) }}"></script>
 @stack('scripts')
 </body>
 </html>

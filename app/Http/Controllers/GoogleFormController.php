@@ -330,6 +330,9 @@ class GoogleFormController extends Controller
             $code = $base . $i++;
         }
 
-        return $modelClass::create(['code' => $code, 'name' => $name, 'is_active' => true]);
+        return $modelClass::create(\App\Support\ColumnFilter::onlyExisting(
+            ['code' => $code, 'name' => $name, 'is_active' => true],
+            (new $modelClass)->getTable()
+        ));
     }
 }

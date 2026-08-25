@@ -243,9 +243,9 @@ class WorkController extends Controller
     private function formOptions(): array
     {
         return [
-            'departments' => Department::where('is_active', true)->orderBy('name')->get(),
-            'workTypes' => WorkType::where('is_active', true)->orderBy('name')->get(),
-            'regions' => Region::where('is_active', true)->orderBy('city')->get(),
+            'departments' => Department::active()->orderBy('name')->get(),
+            'workTypes' => WorkType::active()->orderBy('name')->get(),
+            'regions' => Region::active()->orderBy('city')->get(),
             'pics' => $this->getPicUsers(),
             'priorities' => WorkPriority::options(),
         ];
@@ -257,9 +257,9 @@ class WorkController extends Controller
         $picRole = in_array('pic', $available) ? 'pic' : (in_array('staff', $available) ? 'staff' : null);
 
         if ($picRole) {
-            return User::role($picRole)->where('is_active', true)->orderBy('name')->get();
+            return User::role($picRole)->active()->orderBy('name')->get();
         }
-        return User::where('is_active', true)
+        return User::active()
             ->whereDoesntHave('roles', fn ($q) => $q->whereIn('name', ['super_admin', 'admin', 'viewer']))
             ->orderBy('name')->get();
     }

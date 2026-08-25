@@ -59,7 +59,7 @@
                                     <td class="fw-600 small">{{ $d->name }}</td>
                                     <td class="d-none d-md-table-cell small">{{ $d->head_name ?? '-' }}</td>
                                     <td class="text-center small">{{ $d->works_count }}</td>
-                                    <td><span class="badge bg-{{ $d->is_active ? 'success' : 'secondary' }}">{{ $d->is_active ? 'Aktif' : 'Nonaktif' }}</span></td>
+                                    <td><span class="badge bg-{{ ($d->is_active ?? true) ? 'success' : 'secondary' }}">{{ ($d->is_active ?? true) ? 'Aktif' : 'Nonaktif' }}</span></td>
                                     <td class="text-end">
                                         <div class="btn-group btn-group-sm">
                                             <a href="{{ route('master.departments.index', ['edit' => $d->id]) }}" class="btn btn-outline-primary"><i class="bi bi-pencil"></i></a>

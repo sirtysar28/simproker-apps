@@ -55,7 +55,7 @@ class RegionController extends Controller
 
     private function validateData(Request $request, ?Region $region = null): array
     {
-        return $request->validate([
+        $data = $request->validate([
             'code' => ['required', 'string', 'max:20', Rule::unique('regions', 'code')->ignore($region?->id)],
             'province' => ['required', 'string', 'max:100'],
             'city' => ['required', 'string', 'max:100'],
@@ -68,5 +68,7 @@ class RegionController extends Controller
             'province.required' => 'Provinsi wajib diisi.',
             'city.required' => 'Kabupaten/Kota wajib diisi.',
         ]);
+
+        return \App\Support\ColumnFilter::onlyExisting($data, 'regions');
     }
 }

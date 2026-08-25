@@ -36,7 +36,7 @@ class DashboardController extends Controller
         if ($picRole) {
             return User::role($picRole);
         }
-        return User::where('is_active', true)
+        return User::active()
             ->whereDoesntHave('roles', fn ($q) => $q->whereIn('name', ['super_admin', 'admin', 'viewer']));
     }
 

@@ -2,10 +2,13 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasActiveScope;
 use Illuminate\Database\Eloquent\Model;
 
 class Department extends Model
 {
+    use HasActiveScope;
+
     protected $fillable = ['code', 'name', 'head_name', 'description', 'is_active'];
 
     protected function casts(): array

@@ -55,7 +55,7 @@ class DepartmentController extends Controller
 
     private function validateData(Request $request, ?Department $department = null): array
     {
-        return $request->validate([
+        $data = $request->validate([
             'code' => ['required', 'string', 'max:20', Rule::unique('departments', 'code')->ignore($department?->id)],
             'name' => ['required', 'string', 'max:100'],
             'head_name' => ['nullable', 'string', 'max:100'],
@@ -66,5 +66,7 @@ class DepartmentController extends Controller
             'code.unique' => 'Kode divisi sudah digunakan.',
             'name.required' => 'Nama divisi wajib diisi.',
         ]);
+
+        return \App\Support\ColumnFilter::onlyExisting($data, 'departments');
     }
 }

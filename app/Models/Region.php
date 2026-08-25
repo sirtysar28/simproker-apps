@@ -2,10 +2,13 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasActiveScope;
 use Illuminate\Database\Eloquent\Model;
 
 class Region extends Model
 {
+    use HasActiveScope;
+
     protected $fillable = ['code', 'province', 'city', 'district', 'village', 'is_active'];
 
     protected function casts(): array

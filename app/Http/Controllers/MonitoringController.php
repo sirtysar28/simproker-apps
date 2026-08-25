@@ -67,10 +67,13 @@ class MonitoringController extends Controller
             $query->where('pic_user_id', $request->pic_user_id);
         }
 
+        $pics = $this->getPicUsers();
+        $pics = is_iterable($pics) ? $pics : collect();
+
         return view('monitoring.overdue', [
             'works' => $query->paginate(10)->withQueryString(),
-            'departments' => \App\Models\Department::orderBy('name')->get(),
-            'pics' => $this->getPicUsers(),
+            'departments' => \App\Models\Department::orderBy('name')->get(['id', 'name']),
+            'pics' => $pics instanceof \Illuminate\Database\Eloquent\Builder ? $pics->get(['id', 'name']) : collect($pics),
         ]);
     }
 
@@ -113,7 +116,7 @@ class MonitoringController extends Controller
         }
 
         // Fallback: semua user aktif yang bukan admin/viewer
-        return User::where('is_active', true)
+        return User::active()
             ->whereDoesntHave('roles', fn ($q) => $q->whereIn('name', ['super_admin', 'admin', 'viewer']))
             ->orderBy('name');
     }

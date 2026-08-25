@@ -35,12 +35,12 @@ trait ResolvesAdminRoles
         $roles = $this->getAdminRoleNames();
 
         if (!empty($roles)) {
-            return User::where('is_active', true)
+            return User::active()
                 ->whereHas('roles', fn ($q) => $q->whereIn('name', $roles));
         }
 
         // Ultimate fallback: user pertama yang aktif
-        return User::where('is_active', true);
+        return User::active();
     }
 
     /**
@@ -71,7 +71,7 @@ trait ResolvesAdminRoles
             return User::role($roles[0]);
         }
 
-        return User::where('is_active', true)
+        return User::active()
             ->whereDoesntHave('roles', fn ($q) => $q->whereIn('name', ['super_admin', 'admin', 'viewer']));
     }
 }

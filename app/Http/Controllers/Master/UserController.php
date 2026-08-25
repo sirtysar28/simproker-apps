@@ -112,7 +112,7 @@ class UserController extends Controller
     private function validateData(Request $request, ?User $user = null): array
     {
         $userId = $user?->id ?? 'NULL';
-        return $request->validate([
+        $data = $request->validate([
             'name' => ['required', 'string', 'max:100'],
             'username' => ['required', 'string', 'max:50', 'alpha_dash', Rule::unique('users', 'username')->ignore($userId)],
             'email' => ['required', 'email', 'max:100', Rule::unique('users', 'email')->ignore($userId)],
@@ -132,5 +132,7 @@ class UserController extends Controller
             'password.required' => 'Password wajib diisi.',
             'password.min' => 'Password minimal 6 karakter.',
         ]);
+
+        return \App\Support\ColumnFilter::onlyExisting($data, 'users');
     }
 }

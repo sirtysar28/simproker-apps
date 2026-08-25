@@ -50,6 +50,15 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
+    // Restore state collapse sidebar desktop
+    const mainEl = document.querySelector('.app-main');
+    try {
+        if (sidebar && localStorage.getItem('sidebar-collapsed') === '1') {
+            sidebar.classList.add('collapsed');
+            if (mainEl) mainEl.classList.add('sidebar-collapsed');
+        }
+    } catch (e) {}
+
     // Auto-hide alert
     document.querySelectorAll('.alert-dismissible').forEach(function (el) {
         setTimeout(function () {
@@ -66,6 +75,43 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 });
+
+/* Sidebar collapse desktop — event delegation agar selalu berfungsi */
+document.addEventListener('click', function (e) {
+    const btn = e.target && e.target.closest ? e.target.closest('#sidebarCollapseBtn') : null;
+    if (!btn) return;
+
+    const sidebar = document.getElementById('appSidebar');
+    if (!sidebar) return;
+    const mainEl = document.querySelector('.app-main');
+
+    e.preventDefault();
+    sidebar.classList.toggle('collapsed');
+    const collapsed = sidebar.classList.contains('collapsed');
+
+    if (mainEl) mainEl.classList.toggle('sidebar-collapsed', collapsed);
+    btn.setAttribute('aria-expanded', collapsed ? 'true' : 'false');
+    btn.title = collapsed ? 'Perbesar sidebar' : 'Perkecil sidebar';
+
+    try { localStorage.setItem('sidebar-collapsed', collapsed ? '1' : '0'); } catch (err) {}
+
+    // Pastikan state mobile tertutup
+    sidebar.classList.remove('show');
+    const backdrop = document.getElementById('sidebarBackdrop');
+    if (backdrop) backdrop.classList.remove('show');
+});
+
+// Restore state collapse secepat mungkin (menghindari flash)
+(function () {
+    try {
+        if (localStorage.getItem('sidebar-collapsed') === '1') {
+            var s = document.getElementById('appSidebar');
+            var m = document.querySelector('.app-main');
+            if (s) s.classList.add('collapsed');
+            if (m) m.classList.add('sidebar-collapsed');
+        }
+    } catch (e) {}
+})();
 
 /* Image preview on file input */
 function spPreviewImage(input, previewId) {

@@ -58,7 +58,7 @@
                             <td class="d-none d-lg-table-cell small">{{ $user->department?->name ?? '-' }}</td>
                             <td class="d-none d-lg-table-cell small">{{ $user->email }}<br>{{ $user->phone }}</td>
                             <td class="text-center">
-                                @if ($user->is_active)
+                                @if ($user->is_active === null || $user->is_active)
                                     <span class="badge bg-success">Aktif</span>
                                 @else
                                     <span class="badge bg-secondary">Nonaktif</span>

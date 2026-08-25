@@ -40,7 +40,8 @@ class LoginController extends Controller
         }
 
         $user = Auth::user();
-        if (!$user->is_active) {
+        // === false: hanya blokir jika kolom is_active ada & bernilai false (aman jika kolom belum ada)
+        if ($user->is_active === false) {
             Auth::logout();
             throw ValidationException::withMessages([
                 'login' => 'Akun Anda tidak aktif. Hubungi administrator.',

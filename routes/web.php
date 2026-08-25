@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\ActivityLogController;
+use App\Http\Controllers\LandingController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\DashboardController;
@@ -9,6 +10,7 @@ use App\Http\Controllers\MonitoringController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReportController;
+use App\Http\Controllers\SettingController;
 use App\Http\Controllers\WorkActionController;
 use App\Http\Controllers\WorkController;
 use App\Http\Controllers\WorkFileController;
@@ -19,6 +21,8 @@ use App\Http\Controllers\Master\RegionController;
 use App\Http\Controllers\Master\UserController;
 use App\Http\Controllers\Master\WorkTypeController;
 use Illuminate\Support\Facades\Route;
+
+Route::get('/', [LandingController::class, 'index'])->name('landing');
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [LoginController::class, 'showLogin'])->name('login');
@@ -36,7 +40,6 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
 
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
-    Route::redirect('/', '/dashboard');
 
     // Pekerjaan
     Route::get('/works', [WorkController::class, 'index'])->name('works.index');
@@ -102,5 +105,17 @@ Route::middleware(['auth'])->group(function () {
     // Profil
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::delete('/profile/avatar', [ProfileController::class, 'removeAvatar'])->name('profile.avatar.remove');
     Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
+
+    // Pengaturan Aplikasi (khusus Super Admin)
+    Route::prefix('settings')->name('settings.')->middleware('role:super_admin')->group(function () {
+        Route::get('/', [SettingController::class, 'index'])->name('index');
+        Route::post('/general', [SettingController::class, 'updateGeneral'])->name('general');
+        Route::post('/general/reset-logo', [SettingController::class, 'resetLogo'])->name('general.reset-logo');
+        Route::post('/homepage', [SettingController::class, 'updateHomepage'])->name('homepage');
+        Route::post('/homepage/reset', [SettingController::class, 'resetHomepage'])->name('homepage.reset');
+        Route::post('/smtp', [SettingController::class, 'updateSmtp'])->name('smtp');
+        Route::post('/smtp/test', [SettingController::class, 'testSmtp'])->name('smtp.test');
+    });
 });

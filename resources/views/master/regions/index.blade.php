@@ -72,7 +72,7 @@
                                         <div class="text-xs text-muted">{{ $r->full_label }}</div>
                                     </td>
                                     <td class="text-center small">{{ $r->works_count }}</td>
-                                    <td><span class="badge bg-{{ $r->is_active ? 'success' : 'secondary' }}">{{ $r->is_active ? 'Aktif' : 'Nonaktif' }}</span></td>
+                                    <td><span class="badge bg-{{ ($r->is_active ?? true) ? 'success' : 'secondary' }}">{{ ($r->is_active ?? true) ? 'Aktif' : 'Nonaktif' }}</span></td>
                                     <td class="text-end">
                                         <div class="btn-group btn-group-sm">
                                             <a href="{{ route('master.regions.index', ['edit' => $r->id]) }}" class="btn btn-outline-primary"><i class="bi bi-pencil"></i></a>

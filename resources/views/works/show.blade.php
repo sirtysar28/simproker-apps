@@ -412,7 +412,7 @@
                             @csrf
                             <select name="pic_user_id" class="form-select form-select-sm mb-2" required>
                                 <option value="">- Pilih PIC -</option>
-                                @php $picUsers = \App\Models\User::where('is_active', true)
+                                @php $picUsers = \App\Models\User::active()
                                     ->when(true, function($q) {
                                         $roles = \Spatie\Permission\Models\Role::pluck('name')->toArray();
                                         $picRole = in_array('pic', $roles) ? 'pic' : (in_array('staff', $roles) ? 'staff' : null);

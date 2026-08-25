@@ -55,7 +55,7 @@ class WorkTypeController extends Controller
 
     private function validateData(Request $request, ?WorkType $workType = null): array
     {
-        return $request->validate([
+        $data = $request->validate([
             'code' => ['required', 'string', 'max:20', Rule::unique('work_types', 'code')->ignore($workType?->id)],
             'name' => ['required', 'string', 'max:100'],
             'description' => ['nullable', 'string'],
@@ -65,5 +65,7 @@ class WorkTypeController extends Controller
             'code.unique' => 'Kode sudah digunakan.',
             'name.required' => 'Nama jenis pekerjaan wajib diisi.',
         ]);
+
+        return \App\Support\ColumnFilter::onlyExisting($data, 'work_types');
     }
 }
